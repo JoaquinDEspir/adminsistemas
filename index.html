@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trazabilidad de Grupos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Catedra Administracion de Sistemas</p>
+        <h1>Sistema de trazabilidad para seguimiento de grupos</h1>
+        <p class="hero-copy">
+          Registra observaciones, consulta el historial de cambios y administra grupos de trabajo
+          con Firebase como base de datos.
+        </p>
+      </div>
+      <div class="hero-card">
+        <span class="stat-label">Base de datos</span>
+        <strong>Firebase Firestore</strong>
+        <span class="stat-label">Modulo principal</span>
+        <strong>Grupos + Observaciones + Historial</strong>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="panel panel-form">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Administracion</p>
+            <h2 id="group-form-title">Nuevo grupo</h2>
+          </div>
+        </div>
+
+        <form id="group-form" class="stack">
+          <input type="hidden" id="group-id">
+
+          <label class="field">
+            <span>Nombre del grupo</span>
+            <input id="group-name" type="text" placeholder="Ej: Grupo 1 - Arquitectura" required>
+          </label>
+
+          <label class="field">
+            <span>Comision / Curso</span>
+            <input id="group-course" type="text" placeholder="Ej: Comision 3T1">
+          </label>
+
+          <label class="field">
+            <span>Integrantes</span>
+            <textarea id="group-members" rows="4" placeholder="Separalos por coma o por linea"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Descripcion</span>
+            <textarea id="group-description" rows="3" placeholder="Tema, alcance, observaciones generales"></textarea>
+          </label>
+
+          <div class="actions">
+            <button class="button button-primary" type="submit">Guardar grupo</button>
+            <button class="button button-ghost" type="button" id="group-cancel" hidden>Cancelar edicion</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel panel-list">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Listado</p>
+            <h2>Grupos cargados</h2>
+          </div>
+          <label class="search">
+            <span class="sr-only">Buscar grupo</span>
+            <input id="group-search" type="search" placeholder="Buscar por nombre o curso">
+          </label>
+        </div>
+
+        <div id="group-list" class="group-list"></div>
+      </section>
+
+      <section class="panel panel-detail">
+        <div class="panel-header">
+          <div>
+            <p class="panel-kicker">Seguimiento</p>
+            <h2 id="detail-title">Selecciona un grupo</h2>
+          </div>
+          <span id="detail-meta" class="detail-meta"></span>
+        </div>
+
+        <div id="empty-detail" class="empty-state">
+          <h3>No hay grupo seleccionado</h3>
+          <p>Elegi un grupo del listado para cargar observaciones y consultar su historial.</p>
+        </div>
+
+        <div id="group-detail" class="detail-view" hidden>
+          <article class="group-summary">
+            <div>
+              <h3 id="summary-name"></h3>
+              <p id="summary-course"></p>
+            </div>
+            <p id="summary-description" class="summary-description"></p>
+            <div>
+              <h4>Integrantes</h4>
+              <pre id="summary-members" class="members-box"></pre>
+            </div>
+          </article>
+
+          <section class="subpanel">
+            <div class="subpanel-header">
+              <h3 id="observation-form-title">Nueva observacion</h3>
+            </div>
+
+            <form id="observation-form" class="stack">
+              <input type="hidden" id="observation-id">
+
+              <label class="field">
+                <span>Titulo</span>
+                <input id="observation-title" type="text" placeholder="Ej: Entrega 1 / Revision de avance" required>
+              </label>
+
+              <div class="field-grid">
+                <label class="field">
+                  <span>Autor</span>
+                  <input id="observation-author" type="text" placeholder="Docente o ayudante">
+                </label>
+
+                <label class="field">
+                  <span>Estado</span>
+                  <select id="observation-status">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="En revision">En revision</option>
+                    <option value="Resuelto">Resuelto</option>
+                  </select>
+                </label>
+              </div>
+
+              <label class="field">
+                <span>Observacion</span>
+                <textarea id="observation-content" rows="5" placeholder="Escribi la observacion, correccion o seguimiento" required></textarea>
+              </label>
+
+              <div class="actions">
+                <button class="button button-primary" type="submit">Guardar observacion</button>
+                <button class="button button-ghost" type="button" id="observation-cancel" hidden>Cancelar edicion</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="subpanel">
+            <div class="subpanel-header">
+              <h3>Historial de observaciones</h3>
+            </div>
+            <div id="observation-list" class="timeline"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="group-card-template">
+    <article class="group-card">
+      <button class="group-card-main" type="button">
+        <div>
+          <h3 class="group-card-name"></h3>
+          <p class="group-card-course"></p>
+        </div>
+        <span class="group-card-date"></span>
+      </button>
+      <div class="group-card-footer">
+        <span class="group-card-count"></span>
+        <div class="inline-actions">
+          <button class="button button-inline edit-group" type="button">Editar</button>
+          <button class="button button-inline danger delete-group" type="button">Eliminar</button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <template id="observation-template">
+    <article class="timeline-item">
+      <div class="timeline-head">
+        <div>
+          <h4 class="observation-title"></h4>
+          <p class="observation-meta"></p>
+        </div>
+        <span class="status-pill"></span>
+      </div>
+      <p class="observation-content"></p>
+      <div class="inline-actions">
+        <button class="button button-inline edit-observation" type="button">Editar</button>
+        <button class="button button-inline danger delete-observation" type="button">Eliminar</button>
+      </div>
+      <div class="history-box">
+        <h5>Historial de cambios</h5>
+        <ul class="history-list"></ul>
+      </div>
+    </article>
+  </template>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
